@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite this software and the associated article."
+title: "Competition size shapes selection under correlated environmental responses"
+type: software
+authors:
+  - family-names: "Lv"
+    given-names: "Junchen"
+  - family-names: "Yu"
+    given-names: "Hao"
+  - family-names: "Ke"
+    given-names: "Xingfu"
+  - family-names: "Meng"
+    given-names: "Fanyuan"

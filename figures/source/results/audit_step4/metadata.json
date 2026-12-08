@@ -1,0 +1,256 @@
+{
+  "parameters": {
+    "m": 3,
+    "c": 0.04,
+    "kappa": 0.3,
+    "v": 1.0,
+    "chi": 1.0,
+    "eta": 1.0,
+    "q0": 0.0
+  },
+  "method": "Complete Gaussian 2D quadrature + exact hypergeometric m=3 sampling + birth-death log products",
+  "intensity_ray": "sigma^2=chi*beta=beta",
+  "fixed_frequency": "j=0.15N or 0.60N, all displayed N allow integer j",
+  "fixed_counts": [
+    1,
+    10,
+    100,
+    150
+  ],
+  "N_range": [
+    200,
+    20000
+  ],
+  "beta_SI_range": [
+    0.0001,
+    0.02
+  ],
+  "grid_shape": [
+    20,
+    10
+  ],
+  "quadrature_refinement": [
+    {
+      "N": 1000,
+      "beta": 0.01,
+      "omega": 0.0,
+      "max_17_25": 2.531308496145357e-14,
+      "max_25_41": 2.220446049250313e-14
+    },
+    {
+      "N": 1000,
+      "beta": 0.01,
+      "omega": 1.0,
+      "max_17_25": 2.453592884421596e-14,
+      "max_25_41": 1.9984014443252818e-14
+    },
+    {
+      "N": 3000,
+      "beta": 0.01,
+      "omega": 0.0,
+      "max_17_25": 7.149836278586008e-14,
+      "max_25_41": 6.428191312579656e-14
+    },
+    {
+      "N": 3000,
+      "beta": 0.01,
+      "omega": 1.0,
+      "max_17_25": 7.205347429817266e-14,
+      "max_25_41": 5.96189764223709e-14
+    },
+    {
+      "N": 10000,
+      "beta": 0.01,
+      "omega": 0.0,
+      "max_17_25": 2.2792878695554464e-13,
+      "max_25_41": 2.0039525594484076e-13
+    },
+    {
+      "N": 10000,
+      "beta": 0.01,
+      "omega": 1.0,
+      "max_17_25": 1.957323192414151e-13,
+      "max_25_41": 1.6131540547803525e-13
+    },
+    {
+      "N": 20000,
+      "beta": 0.02,
+      "omega": 0.0,
+      "max_17_25": 2.078337502098293e-13,
+      "max_25_41": 1.638689184346731e-13
+    },
+    {
+      "N": 20000,
+      "beta": 0.02,
+      "omega": 1.0,
+      "max_17_25": 1.9517720772910252e-13,
+      "max_25_41": 1.5631940186722204e-13
+    },
+    {
+      "N": 10000,
+      "beta": 1e-05,
+      "omega": 0.0,
+      "max_17_25": 2.7056135110115065e-13,
+      "max_25_41": 2.3425705819590803e-13
+    },
+    {
+      "N": 10000,
+      "beta": 1e-05,
+      "omega": 1.0,
+      "max_17_25": 2.728928194528635e-13,
+      "max_25_41": 2.3925306180672123e-13
+    }
+  ],
+  "backward_equation_checks": [
+    {
+      "N": 1000,
+      "beta": 0.01,
+      "omega": 0.0,
+      "max_product_vs_tridiagonal": 1.726951914804431e-13,
+      "max_backward_residual": 5.730008481585891e-17
+    },
+    {
+      "N": 1000,
+      "beta": 0.01,
+      "omega": 1.0,
+      "max_product_vs_tridiagonal": 9.980904991380157e-14,
+      "max_backward_residual": 6.835894697521105e-17
+    },
+    {
+      "N": 3000,
+      "beta": 0.01,
+      "omega": 0.0,
+      "max_product_vs_tridiagonal": 9.168221737354543e-13,
+      "max_backward_residual": 6.14742631799281e-17
+    },
+    {
+      "N": 3000,
+      "beta": 0.01,
+      "omega": 1.0,
+      "max_product_vs_tridiagonal": 1.425082274408851e-12,
+      "max_backward_residual": 5.4847077400610456e-17
+    },
+    {
+      "N": 10000,
+      "beta": 0.01,
+      "omega": 0.0,
+      "max_product_vs_tridiagonal": 1.3279710664448885e-11,
+      "max_backward_residual": 7.711049138624249e-17
+    },
+    {
+      "N": 10000,
+      "beta": 0.01,
+      "omega": 1.0,
+      "max_product_vs_tridiagonal": 7.610023722293136e-12,
+      "max_backward_residual": 7.151329767078607e-17
+    },
+    {
+      "N": 20000,
+      "beta": 0.02,
+      "omega": 0.0,
+      "max_product_vs_tridiagonal": 3.5697333977680046e-11,
+      "max_backward_residual": 7.923696760032441e-17
+    },
+    {
+      "N": 20000,
+      "beta": 0.02,
+      "omega": 1.0,
+      "max_product_vs_tridiagonal": 8.977707466328866e-12,
+      "max_backward_residual": 7.242809325382071e-17
+    },
+    {
+      "N": 10000,
+      "beta": 1e-05,
+      "omega": 0.0,
+      "max_product_vs_tridiagonal": 7.592426687352827e-12,
+      "max_backward_residual": 6.31276714929685e-17
+    },
+    {
+      "N": 10000,
+      "beta": 1e-05,
+      "omega": 1.0,
+      "max_product_vs_tridiagonal": 1.3006262733483709e-12,
+      "max_backward_residual": 6.203330492511594e-17
+    }
+  ],
+  "local_log_error_scaling": [
+    {
+      "N": 1000,
+      "beta": 0.004,
+      "omega": 0.0,
+      "max_abs_error": 6.061758040691926e-07,
+      "max_error_over_beta_squared": 0.037885987754324536
+    },
+    {
+      "N": 1000,
+      "beta": 0.004,
+      "omega": 1.0,
+      "max_abs_error": 5.566611364311776e-07,
+      "max_error_over_beta_squared": 0.0347913210269486
+    },
+    {
+      "N": 1000,
+      "beta": 0.002,
+      "omega": 0.0,
+      "max_abs_error": 1.5191903226321356e-07,
+      "max_error_over_beta_squared": 0.03797975806580339
+    },
+    {
+      "N": 1000,
+      "beta": 0.002,
+      "omega": 1.0,
+      "max_abs_error": 1.3944796195353517e-07,
+      "max_error_over_beta_squared": 0.034861990488383794
+    },
+    {
+      "N": 1000,
+      "beta": 0.001,
+      "omega": 0.0,
+      "max_abs_error": 3.802682874948335e-08,
+      "max_error_over_beta_squared": 0.03802682874948335
+    },
+    {
+      "N": 1000,
+      "beta": 0.001,
+      "omega": 1.0,
+      "max_abs_error": 3.489744032937671e-08,
+      "max_error_over_beta_squared": 0.03489744032937671
+    },
+    {
+      "N": 1000,
+      "beta": 0.0005,
+      "omega": 0.0,
+      "max_abs_error": 9.512602593944849e-09,
+      "max_error_over_beta_squared": 0.0380504103757794
+    },
+    {
+      "N": 1000,
+      "beta": 0.0005,
+      "omega": 1.0,
+      "max_abs_error": 8.728798454635703e-09,
+      "max_error_over_beta_squared": 0.034915193818542814
+    }
+  ],
+  "quadrature_caveat": "Empirical convergence differences; not certified interval bounds.",
+  "independent_check_scope": "The tridiagonal solve independently checks first-passage evaluation, not the Gaussian-kernel integrator.",
+  "old_full_curve_max_abs_difference": 6.217248937900877e-15,
+  "founding_frequency_crossover_at_N10000": [
+    0.2843269938552873
+  ],
+  "N_sign_change_brackets_at_beta001_x015": [
+    [
+      2500,
+      3000
+    ]
+  ],
+  "Nbeta_collapse_claimed": false,
+  "file_sha256": {
+    "fixation_results.npz": "74855f137728d33a18acff2c1e061f17b9a42860f72ea35f23178fa1b47b8a84",
+    "intensity_response.csv": "d4a1324970afc18cd9846d40c3cddcff7615e3f603112ddbfd2b9721d2503a32",
+    "population_size_response.csv": "a896a048b274239016b634a9dd73c70a4656b6801c2783e1100d7f30e4bc0e7a",
+    "representative_points.csv": "a940bc396b28e2903fb4c062589536f98e44e34c578ace63edeebbc88cbf8991",
+    "population_intensity_grid.csv": "1895e048b0d0d9d89c87bf9865baa71457cb451e3618e340b97856bcf800dbf6",
+    "compute_fixation.py": "1597d4d421ae46bd01de160c6fd4ff8c29db2db8a9f6900267eb4d8ec3e775d2"
+  },
+  "elapsed_seconds": 27.097492899978533
+}

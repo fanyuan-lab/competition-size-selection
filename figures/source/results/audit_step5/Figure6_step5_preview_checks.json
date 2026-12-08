@@ -1,0 +1,19 @@
+{
+  "size_cm": [
+    17.8,
+    6.0
+  ],
+  "raster_images": 0,
+  "text_outside_page": [],
+  "panel_count": 3,
+  "official_figure_overwritten": false,
+  "color_semantics": "Blue=negative real eigenvalue/stable; red=positive real eigenvalue/unstable. Candidate counts use line styles.",
+  "center_marker_semantics": "Filled blue=stable equilibrium; open red=unstable equilibrium; dark dot=initial state.",
+  "all_trajectories_newly_integrated": true,
+  "metadata_sha256": "2e6deeed0233123e87fcaf335884c24ac49ff858d21cc5c948ea3254a8bea67a",
+  "data_inputs": {
+    "cyclic_stable.csv": "2eb35c769a6894b4b116d6e14bcabebb92233beaa47c147be41bbdf079059b08",
+    "cyclic_unstable.csv": "c6875f97ca955ae6f8a14134cd784c413c52ab0fd2de1e1a78a4b1c1325cdce9",
+    "cyclic_eigenvalues.csv": "95d4eee4927ab518e4550d8b40e26b4cf25aae18fc734eb7230f60e5c3918973"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "FigureS2": {
+    "size_cm": [
+      17.8,
+      11.684
+    ],
+    "raster_images": 0,
+    "text_outside_page": [],
+    "official_file_overwritten": false,
+    "notation_changes": [
+      "nonlinear exponent h -> p",
+      "weak reference H -> H_chi"
+    ],
+    "numeric_data_changed": false,
+    "basin_source_shape": [
+      401,
+      401
+    ],
+    "basin_nonmissing_cells": 44867,
+    "vector_color_runs": 183
+  },
+  "FigureS3": {
+    "size_cm": [
+      17.8,
+      5.969
+    ],
+    "raster_images": 0,
+    "text_outside_page": [],
+    "official_file_overwritten": false,
+    "notation_changes": [
+      "H_s -> G_3"
+    ],
+    "numeric_data_changed": false,
+    "weak_reference": "Same analytical formula and parameter values as compute_and_draw.py",
+    "reference_ray": "beta=sigma^2=0.01"
+  },
+  "FigureS4": {
+    "size_cm": [
+      17.8,
+      11.303
+    ],
+    "raster_images": 0,
+    "text_outside_page": [],
+    "official_file_overwritten": false,
+    "notation_changes": [
+      "Full synchrony -> Strategy-shared",
+      "Partial synchrony -> Common/private"
+    ],
+    "numeric_data_changed": false,
+    "source_trajectory_count": 18,
+    "samples_per_trajectory": 601
+  },
+  "FigureS5": {
+    "size_cm": [
+      17.8,
+      6.35
+    ],
+    "raster_images": 0,
+    "text_outside_page": [],
+    "official_file_overwritten": false,
+    "notation_changes": [
+      "s=0.01 -> beta=sigma^2=0.01"
+    ],
+    "numeric_data_changed": false,
+    "editorial_layout": "Retained current three panels"
+  },
+  "FigureS6": {
+    "size_cm": [
+      17.8,
+      6.35
+    ],
+    "raster_images": 0,
+    "text_outside_page": [],
+    "official_file_overwritten": false,
+    "notation_changes": [
+      "nonlinear exponent h -> p"
+    ],
+    "numeric_data_changed": false,
+    "first_passage_factorization_max_residual": 0.0
+  },
+  "inputs_sha256": {
+    "nonlinear_basin.npz": "09a3fd050920280f008766348f64ca1f9e719c78cdc5f6fb956533a965caf502",
+    "nonlinear_h0.5.csv": "55341ba5214ec3a42aef159f5ee0160b3464a02a7232cd745a5cc25971c4efda",
+    "nonlinear_h1.csv": "a7461834c34d6fec9a0adf72653cae236048cafda0d0170c32fb2ed2bf513336",
+    "nonlinear_h2.csv": "afdf59d7b273205bcb3d2cc3bf312a913bb5c3c67eeed13e7552ad086b74b190",
+    "variance_eta0.6_delta-0.1.csv": "4461a2576b5843573ec8749bbb897f72954082d259d83773f00d690388ec5b6e",
+    "variance_eta0.6_delta0.csv": "b89596ca5165184da185d04d06156b41be50010f82ebfb7b6a71bad841c80d49",
+    "variance_eta0.6_delta0.1.csv": "e67409ebb30cc2de35a749b2b38c3a613d4c82aca53abbcf8951a66adbcb672d",
+    "variance_eta1_delta-0.1.csv": "d5ac9a4c7f389a1039c5167530e545e7a232800a9d937652646520dee49e7ea8",
+    "variance_eta1_delta0.csv": "b62effd341274da716d0373d3b0907468e746410497826ede5fac5ba13575df1",
+    "variance_eta1_delta0.1.csv": "30f528b778db1c01ac966f51e62016625fe848a105abcacf348a127a4f9ede37",
+    "mapping_noise.csv": "c8d3cf3f0386fb6fa255405b5f714e80c342a3d9ffa80998c3c26676d0ce4513",
+    "cross_game_trajectories.csv": "954db87698aaa01f3fe8aec12f53f49320acdca9e520fc1a2022fe0d8fb2191d",
+    "omega_witness.csv": "112ba3776a3a4d14ecdae5e175b34caaa26ad6d34ec9a5d13fe35f455dd440a6",
+    "eta_witness.csv": "36b65f575845147f92389781af0e9112ca0380950190b4e0f5e55e7bd2adf877",
+    "branches_0.01.csv": "82f9dbc33754904227f62babb8babe2063586a1ca424a7dee4ecba3b8f0929fe",
+    "nonlinear_response_N20.csv": "6c6fe69cb9675e499e337aeddba5a2d64014e7cca072dfe33b9e10cf86680dcd",
+    "nonlinear_response_N100.csv": "126817e5224804a84ba84098363aa3a9ffb835809677012075faac789cc4da15",
+    "nonlinear_response_N400.csv": "3f706e19e8fcffefc16a98bbb1b611ab26a595bf971ae76943e8b628dc287f0f",
+    "first_passage.csv": "3cee5415a03e965f9b544ecae8bcb98b1089a6046309fb6b3c5d996eaf642e4a"
+  },
+  "all_inputs_unchanged": true,
+  "plot_builder_sha256": "3b3a8c1e559230d8808dc3e2d51a403cbfef853ccda86eafb72259a9051c939e"
+}
