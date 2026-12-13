@@ -1,8 +1,0 @@
-# Supplementary Table 5
-
-# Finite-population multistrategy calculation as reported in Supplementary Table 5.
-zeta,m,fixation_from_1_4_4,mean_absorption_time_from_3_3_3
-0.0,2,0.1110623,61.333
-0.4,2,0.1110623,61.333
-0.0,3,0.1110597,61.310
-0.4,3,0.1121499,62.045

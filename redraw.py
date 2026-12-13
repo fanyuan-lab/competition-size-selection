@@ -1,6 +1,10 @@
+"""Redraw the six main figures from the supplied source data."""
+
+from pathlib import Path
 import subprocess
 import sys
-from pathlib import Path
-root=Path(__file__).resolve().parent
-for number in range(1,7):
-    subprocess.run([sys.executable,str(root/"Code"/f"make_figure{number}.py")],cwd=root,check=True)
+
+root = Path(__file__).resolve().parent
+for number in range(1, 7):
+    script = root / "Code" / f"make_figure{number}.py"
+    subprocess.run([sys.executable, str(script)], cwd=root, check=True)
