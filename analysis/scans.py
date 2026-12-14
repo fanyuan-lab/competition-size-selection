@@ -16,7 +16,8 @@ from fixation import (
     weak_discrete_residual,
     weak_polynomial,
 )
-from pool import full_pool, large_pool, mixed, small_pool
+from scipy.special import expit, logit
+from pool import normal, full_pool, large_pool, mixed, small_pool
 
 
 HERE = Path(__file__).resolve().parent
@@ -30,8 +31,22 @@ def csv(name, header, rows):
         delimiter=",",
         header=header,
         comments="",
-        fmt="%.12g",
+        fmt="%.17g" if name == "fig3e" else "%.12g",
     )
+
+
+def coefficient_grid(x, sigmas, order):
+    """Figure 3e. Evaluate both complementary shares without subtracting from one."""
+    z, w = normal(order)
+    x = np.asarray(x)[:, None]
+    cc, dd, cd = mixed(x)
+    rows = []
+    for s in sigmas:
+        score = logit(x) - .04 + .5*s**2*(dd-cc) + s*np.sqrt(cc+dd-2*cd)*z
+        p, q = expit(score), expit(-score)
+        contrast = q*np.exp(s*s*(1-dd))/(1-x) - p*np.exp(s*s*(1-cc))/x
+        rows.append(np.sum(w*p*q*contrast, axis=1))
+    return np.array(rows)
 
 
 def pool_figure():
@@ -87,9 +102,11 @@ def pool_figure():
 
     xe = np.linspace(0.02, 0.98, 180)
     se = np.linspace(0, 4, 160)
-    coefficients = np.array(
-        [[large_pool(xx, mixed(xx), sigma=s, order=120)[1] for xx in xe] for s in se]
-    )
+    coefficients = coefficient_grid(xe, se, 960)
+    coarse = coefficient_grid(xe, se, 480)
+    np.testing.assert_allclose(coefficients, coarse, atol=1e-7, rtol=0)
+    np.testing.assert_array_equal(np.sign(coefficients), np.sign(coarse))
+    print("Fig 3e refinement", np.max(abs(coefficients-coarse)))
     p_x, p_s = np.meshgrid(xe, se)
     csv("fig3e", "x,sigma,A", zip_columns(p_x.ravel(), p_s.ravel(), coefficients.ravel()))
 

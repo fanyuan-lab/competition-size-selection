@@ -20,7 +20,18 @@ def build_cov(strats, v, h, zeta):
 
 def pool_shares(strats, pi, beta, sigma, v, h, zeta, xg, wg):
     m = len(strats)
-    L = np.linalg.cholesky(build_cov(strats, v, h, zeta))
+    cov = build_cov(strats, v, h, zeta)
+    if not np.isfinite(cov).all() or v < 0:
+        raise ValueError("Invalid covariance.")
+    try:
+        L = np.linalg.cholesky(cov)
+    except np.linalg.LinAlgError:
+        # Exact sharing can make the covariance singular. Only remove roundoff.
+        values, vectors = np.linalg.eigh(cov)
+        tol = 8 * m * np.finfo(float).eps * np.max(abs(values))
+        if values.min() < -tol:
+            raise ValueError("Candidate covariance is indefinite.") from None
+        L = vectors * np.sqrt(np.maximum(values, 0.))
     grids = np.meshgrid(*([xg] * m), indexing="ij")
     W = np.ones_like(grids[0])
     for d in range(m):

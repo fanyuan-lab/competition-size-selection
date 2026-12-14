@@ -111,23 +111,50 @@ def branches(z):
         x,k = args[:2]
         if s is None:
             s = args[2]
-        h = 1e-5
-        return [field(x,k,s),(field(x+h,k,s)-field(x-h,k,s))/(2*h),
-                (field(x,k+h,s)-field(x,k-h,s))/(2*h)]
+        # Complex steps avoid subtracting nearly equal gradients at weak intensity.
+        def smooth(x, k):
+            if s == 0:
+                return field(x, k, s)
+            z, w = normal(41)
+            q = .875*x
+            def share(within, sign):
+                a = s*(.08*x-.12) + np.sqrt(s*(1.5+.5*within-1.5*k*q))*z[:, None]
+                b = np.sqrt(s*(1-within)/2)*z
+                return w @ (1/(1+np.exp(-a)*(2*np.cosh(b))**sign)) @ w
+            return 4.5*((1-x)*(share(q,1)-1/3)+x*(share(k*k*q,-1)-2/3))/s
+        h = 1e-16
+        fx = smooth(x+1j*h, k)
+        return [fx.real, fx.imag/h, smooth(x, k+1j*h).imag/h]
 
+    transitions, closures = [], []
     for s in (0,.001,.01,.1):
+        folds = []
         for guess in ([.7,.08],[.85,.46]):
-            sol = root(lambda v: equations(v,s)[:2],guess)
-            assert np.max(abs(sol.fun))<1e-6 and 0<sol.x[0]<1
-            print("Fold",s,sol.x)
-        if s<.1:
-            print("Endpoint roots",s,[brentq(lambda k:field(1.,k,s),a,b)
-                                      for a,b in ((.2,.375),(.375,.55))])
+            sol = root(lambda v: equations(v,s)[:2],guess,tol=1e-11)
+            assert np.max(abs(sol.fun))<1e-9 and 0<sol.x[0]<1
+            folds.append(sol.x[1])
+        endpoints = [np.nan, np.nan]
+        if s < .1:
+            endpoints = [brentq(lambda k:field(1.,k,s),a,b)
+                         for a,b in ((.2,.375),(.375,.55))]
+        elif np.max(field(1.,np.linspace(0.,1.,501),s)) >= 0:
+            raise ArithmeticError("Unexpected endpoint window.")
+        transitions.append([s, folds[0], *endpoints, folds[1], 4 if s < .1 else 2])
+    # A grid check of the two empty rows is not a proof of absence of other roots.
+    for s in (.3, 1.):
+        for k in np.linspace(0., 1., 101):
+            if np.max(field(np.linspace(0.,1.,201),k,s)) >= 0:
+                raise ArithmeticError("Unexpected positive region.")
+        transitions.append([s, *([np.nan]*4), 0])
+    save("transition_locations_source",
+         "s_zero_means_weak,first_fold,first_C,second_C,second_fold,count",
+         *np.array(transitions).T)
     for fn,guess in [(lambda v:np.array(equations([1.,*v]))[[0,2]],[.38,.05]),
                      (equations,[.85,.31,.21])]:
-        sol = root(fn,guess)
-        assert np.max(abs(sol.fun))<1e-7
-        print("Window closure",sol.x)
+        sol = root(fn,guess,tol=1e-11)
+        assert np.max(abs(sol.fun))<1e-9
+        closures.append([1., *sol.x] if len(sol.x)==2 else sol.x)
+    save("closure_coordinates_source", "x,kappa,s", *np.array(closures).T)
 
 
 def three_body(z):

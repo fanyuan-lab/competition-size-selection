@@ -7,6 +7,7 @@ refinement is a convergence check, not a certified error enclosure.
 from pathlib import Path
 import json, hashlib, time
 import numpy as np
+from matched import transition_rates
 
 HERE = Path(__file__).resolve().parent / "results" / "fixation"
 HERE.mkdir(parents=True, exist_ok=True)
@@ -16,6 +17,9 @@ PARAM = dict(m=3, c=0.04, kappa=0.3, v=1.0, chi=1.0, eta=1.0, q0=0.0)
 def conditional(x, beta, omega, order=17):
     """CDD/CCD shares, using two independent Gaussian contrast coordinates."""
     x = np.asarray(x, dtype=float)
+    if not (np.isfinite(beta) and beta >= 0 and -1 <= omega <= 1
+            and np.all((0 <= x) & (x <= 1))):
+        raise ValueError("Invalid intensity, correlation or frequency.")
     t, w = np.polynomial.hermite.hermgauss(order)
     u = np.sqrt(2) * t[:, None]
     vv = np.sqrt(2) * t[None, :]
@@ -27,7 +31,11 @@ def conditional(x, beta, omega, order=17):
         for row, within in enumerate([xx, PARAM["kappa"] ** 2 * xx]):
             aa = np.sqrt(beta * (3 + within - 4 * cd) / 2)
             bb = np.sqrt(beta * (1 - within) / 2)
-            if row == 0:
+            if beta > 100:
+                pair = np.logaddexp(bb * vv, -bb * vv)
+                score = -beta * PARAM["c"] + aa * u + (2*row - 1) * pair
+                share = np.exp(-np.logaddexp(0., -score))
+            elif row == 0:
                 share = 1 / (1 + 2 * np.exp(beta * PARAM["c"] + aa * u) * np.cosh(bb * vv))
             else:
                 weight = 2 * np.exp(-beta * PARAM["c"] + aa * u) * np.cosh(bb * vv)
@@ -73,11 +81,12 @@ def chain(N, beta, omega, order=17, return_rates=False):
     p2 = 3 * k * (k - 1) * (N - k) / denom
     drift = p1 * (q1 - 1 / 3) + p2 * (q2 - 2 / 3)
     # Subtract neutral shares first to avoid catastrophic cancellation near x=1.
-    lr = np.log1p(-drift / (1 - x)) - np.log1p(drift / x)
+    kappa = PARAM["kappa"]
+    lr, up, down = transition_rates(N, 3, beta, np.sqrt(beta), drift,
+                                     kappa**2*x, x, omega*kappa*x, order)
     phi = from_logratios(lr)
     if return_rates:
-        parent = x + drift
-        return phi, (1 - x) * parent, x * (1 - parent), lr
+        return phi, up, down, lr
     return phi
 
 

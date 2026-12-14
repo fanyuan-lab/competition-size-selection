@@ -6,7 +6,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent
-QUICK = ["analysis/independent", "analysis/verify", "analysis/controls"]
+QUICK = ["analysis/independent", "analysis/verify", "analysis/controls", "analysis/regression"]
 FULL = QUICK + [
     "analysis/panels", "analysis/supplement", "analysis/scans", "analysis/finite_sampling",
     "analysis/compute_cyclic", "analysis/matched", "analysis/multistrategy",
@@ -23,6 +23,9 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run without -O so that convergence checks are enabled.")
+    if args.mode != "quick":
+        from analysis.compare import preflight
+        preflight()
     jobs = {"quick": QUICK, "full": FULL, "figures": ["redraw"]}[args.mode]
     for job in jobs:
         start = time.monotonic()

@@ -2,9 +2,7 @@
 
 ## Reproduce the study
 
-Clone this repository or download and extract its ZIP file. Run the commands below in the directory containing `run.py`. Keep the included `Source_Data.zip` compressed. The code was tested with Python 3.14.7 on macOS arm64.
-
-The Python files and numerical archive match the manuscript software and Source Data. To use the separate journal attachments, unpack Supplementary Software 1 and put Source_Data.zip beside run.py.
+Clone the repository or unpack Supplementary_Software_1.zip into a writable folder. Leave Source_Data.zip compressed beside run.py or in its parent directory. The complete project layout with Upload/Source_Data.zip also works. Run these commands in the folder containing run.py. Python 3.14.7 on macOS arm64 was used for testing.
 
 ```
 python3 -m venv .venv
@@ -19,7 +17,7 @@ On Windows activate the environment with .venv\Scripts\activate. The direct depe
 * quick runs independent small-chain enumeration, neutrality, a Green-function sum, direct versus Laplace integration, founder and cyclic checks, and tests the two sampling thresholds and the finite fixation crossing. It needs no input archive.
 * full runs quick, recomputes numerical series, compares them to Source Data, and writes graphics. A failure stops the run. Generated output in this folder is replaced on subsequent runs. The archive remains untouched.
 * python run.py figures redraws the six main figures from the distributed values. Use python Code/make_figure2.py for the horizontal second figure alone. Output goes to figures/, SVG/ and PNG_300dpi/. Fonts fall back from Arial to Liberation Sans to DejaVu Sans.
-* python analysis/compare.py repeats the data comparison after full. The report is analysis/results/comparison.csv. Numeric columns use absolute tolerance 1e-10 and relative tolerance 1e-9. For the weak branch file alone the absolute tolerance is 2e-8 because of two double roots. Missing roots and categorical labels must agree. The two Table 3 coordinate blocks are checked separately by solving the indicated equations. The report counts tested blocks, not statistically independent samples.
+* python analysis/compare.py repeats the data comparison after full. The report is analysis/results/comparison.csv. Numeric columns use absolute tolerance 1e-10 and relative tolerance 1e-9. For the weak branch file the absolute tolerance is 2e-8 because of two double roots. Missing roots and categorical labels must agree. Both Table 3 coordinate blocks are included in the 84 comparisons. Their eight-decimal coordinates use absolute tolerance 5.1e-9. Complex-step derivatives resolve the fold and closure conditions. Empty windows are checked on a finite grid. The report counts tested blocks, not statistically independent samples.
 
 ### Additional plots
 
@@ -72,4 +70,10 @@ S3 uses seeds 31001 through 31008. Each scramble contributes 16384 Gaussian vect
 
 The shared kernels are pool.py, fixation.py, matched.py and panels.py. The code is calibrated for the stated parameter ranges. Refinement differences measure numerical sensitivity. Retest orders, integration ranges and grid resolution for new regimes. Zero entries at absorbing boundaries and NaN for absent branches have different meanings.
 
-See [CITATION.cff](CITATION.cff) for authorship. No reuse licence has been assigned.
+## Integrity and numerical limits
+
+Full and figures modes check all 35 uncompressed members against Source_Data.sha256 before computation. Keep this manifest with run.py. Any change in an input requires a deliberate review and a new manifest. The comparison checks headers, missing values and shapes. Quick mode includes analysis/regression.py and needs no archive.
+
+Figure 3e uses 960 Gaussian nodes with a 480-node sign and precision check. Near a vanishing transition probability the finite chain integrates both tails in log space. Tests compare 48 zero-noise chains with 100-digit arithmetic. An output below floating-point range can still round to zero. The singular covariance fallback uses an eigendecomposition. For new parameter ranges recheck quadrature convergence independently.
+
+See CITATION.cff for authorship. No reuse licence has been assigned.

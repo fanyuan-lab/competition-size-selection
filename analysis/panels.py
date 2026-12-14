@@ -8,7 +8,7 @@ from scipy.optimize import brentq
 from scipy.special import expit
 
 HERE = Path(__file__).resolve().parent
-from pool import full_pool, mixed, normal
+from pool import check_covariance, full_pool, mixed, normal
 
 DATA = HERE / "results"
 
@@ -28,6 +28,7 @@ def three_pool(x, cov, cost=0.04, beta=1.0, sigma=1.0, order=40):
     """Expected composition-specific shares for CDD and CCD."""
     cc, dd, cd = cov
     x, cc, dd, cd, cost = np.broadcast_arrays(x, cc, dd, cd, cost)
+    check_covariance(cc, dd, cd)
     z, w = normal(order)
     shares = []
     for within, sign in [(dd, -1), (cc, 1)]:
@@ -49,6 +50,7 @@ def drift3(x, cov, cost=0.04, beta=1.0, sigma=1.0, order=40):
 
 
 def critical(x, eta, kappa, omega, order=36):
+    x = np.asarray(x, dtype=float)
     cov = mixed(x, eta, kappa, omega)
     low, high = np.full_like(x, -0.5), np.full_like(x, 0.5)
 
@@ -57,7 +59,8 @@ def critical(x, eta, kappa, omega, order=36):
         q1, q2 = three_pool(x, cov, cost=cost, order=order)
         return (1 - x) * (q1 - 1 / 3) + x * (q2 - 2 / 3)
 
-    assert np.all(score(low) > 0) and np.all(score(high) < 0)
+    if not (np.all(score(low) > 0) and np.all(score(high) < 0)):
+        raise ValueError("The cost interval does not bracket every root.")
     for _ in range(34):
         mid = (low + high) / 2
         increase = score(mid) > 0

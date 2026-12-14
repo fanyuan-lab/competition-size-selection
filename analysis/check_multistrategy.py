@@ -171,6 +171,14 @@ def main():
     results["max_slope_error"] = max(
         abs(c["fixation_slope"] - c["fixation_formula"]) for c in results["checks"]
     )
+    for key in ("max_candidate_error", "max_slope_error", "full_gaussian_11_15_max"):
+        np.testing.assert_allclose(results[key], 0., atol=1e-10)
+    for item in results["checks"]:
+        for name in ("neutral_cubic", "neutral_noise"):
+            np.testing.assert_allclose(item[name+"_sum"], item[name+"_formula"], atol=1e-10, rtol=0.)
+        np.testing.assert_allclose(item["poisson_residual"], 0., atol=1e-10)
+    for row in full:
+        np.testing.assert_allclose(row["two_level_extrapolation"], row["formula"], atol=1e-8, rtol=0.)
     (OUT / "three_strategy_checks.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in results.items() if k != "checks"}, indent=2), flush=True)
 

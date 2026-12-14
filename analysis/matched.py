@@ -3,6 +3,8 @@
 from pathlib import Path
 import json
 import numpy as np
+from scipy.special import log_expit, logsumexp
+from pool import check_covariance, normal
 
 HERE = Path(__file__).resolve().parent / "results" / "matched"
 
@@ -10,6 +12,7 @@ HERE = Path(__file__).resolve().parent / "results" / "matched"
 def conditional(x, beta, sigma, cc, dd, cd, order=41):
     """Integrate the C share in CDD and CCD pools, in that order."""
     x, cc, dd, cd = np.broadcast_arrays(np.atleast_1d(x), cc, dd, cd)
+    check_covariance(cc, dd, cd)
     t, w = np.polynomial.hermite.hermgauss(order)
     u = np.sqrt(2) * t[:, None]
     v = np.sqrt(2) * t[None, :]
@@ -27,6 +30,57 @@ def conditional(x, beta, sigma, cc, dd, cd, order=41):
     return out
 
 
+def log_parent_shares(N, k, m, beta, sigma, cc, dd, cd, order):
+    """Compute both tails directly when recovery from the centred drift loses digits."""
+    check_covariance(cc, dd, cd)
+    z, weights = normal(order)
+    keep = weights > 0
+    z, lw = z[keep], np.log(weights[keep])
+    result = np.empty((2, len(k)))
+    from math import comb
+    for idx, j in enumerate(k.astype(int)):
+        terms = [[], []]
+        for count in range(max(0, m-N+j), min(m, j)+1):
+            mass = np.log(comb(j, count)*comb(N-j, m-count)/comb(N, m))
+            if count in (0, m):
+                terms[int(count == 0)].append(mass)
+                continue
+            if m == 2:
+                logits = -beta*.04 + sigma*np.sqrt(2*(1-cd[idx]))*z
+                logw = lw
+            else:
+                within = dd[idx] if count == 1 else cc[idx]
+                a = sigma*np.sqrt(max(0., (3+within-4*cd[idx])/2))
+                b = sigma*np.sqrt((1-within)/2)
+                pair = np.logaddexp(b*z, -b*z)
+                logits = -beta*.04 + a*z[:, None] + (2*count-3)*pair
+                logw = lw[:, None]+lw
+            for side, sign in enumerate((1, -1)):
+                terms[side].append(mass + logsumexp(logw + log_expit(sign*logits)))
+        result[:, idx] = [logsumexp(t) for t in terms]
+    if not np.isfinite(result).all():
+        raise ArithmeticError("Non-finite log share. Check intensity and quadrature.")
+    return result
+
+
+def transition_rates(N, m, beta, sigma, drift, cc, dd, cd, order):
+    """Centre near neutrality and integrate in log space near either probability boundary."""
+    k = np.arange(1, N, dtype=float)
+    x = k/N
+    c, d = x + drift, 1 - x - drift
+    safe = (c > 1e-5*x) & (d > 1e-5*(1-x))
+    ratio = np.empty_like(x)
+    ratio[safe] = (np.log1p(-drift[safe]/(1-x[safe]))
+                   - np.log1p(drift[safe]/x[safe]))
+    if not safe.all():
+        tail = ~safe
+        lc, ld = log_parent_shares(N, k[tail], m, beta, sigma,
+                                   cc[tail], dd[tail], cd[tail], order)
+        ratio[tail] = np.log(k[tail]/(N-k[tail])) + ld - lc
+        c[tail], d[tail] = np.exp(lc), np.exp(ld)
+    return ratio, (1-x)*c, x*d
+
+
 def fixation(N, m, beta, sigma, environment, order=41):
     """Solve the finite chain with cost 0.04 and C loading 0.3."""
     if environment not in ("mixed", "shared"):
@@ -37,6 +91,7 @@ def fixation(N, m, beta, sigma, environment, order=41):
     k = np.arange(1, N, dtype=float)
     x = k / N
     cd = 0.3 * x
+    cc = dd = np.ones_like(x)
     if m == 2:
         nodes, w = np.polynomial.hermite.hermgauss(order)
         score = -beta * 0.04 + sigma * np.sqrt(2 * (1 - cd))[:, None] * np.sqrt(2) * nodes
@@ -52,12 +107,13 @@ def fixation(N, m, beta, sigma, environment, order=41):
     else:
         raise ValueError("m must be 2 or 3")
     # Accumulate ratios in log space before normalizing fixation increments.
-    logratio = np.log1p(-drift / (1 - x)) - np.log1p(drift / x)
+    logratio, up, down = transition_rates(N, m, beta, sigma, drift, cc, dd, cd, order)
     logs = np.r_[np.longdouble(0), np.cumsum(logratio, dtype=np.longdouble)]
     weights = np.exp(logs - logs.max())
     phi = np.asarray(np.r_[0, np.cumsum(weights, dtype=np.longdouble) / weights.sum()], float)
-    up = (1 - x) * (x + drift)
-    down = x * (1 - x - drift)
+    if not np.isfinite(phi).all() or np.any(np.diff(phi) < 0) or abs(phi[-1]-1) > 1e-12:
+        raise ArithmeticError("Invalid cumulative fixation probabilities.")
+    phi[-1] = 1.
     residual = up * (phi[2:] - phi[1:-1]) + down * (phi[:-2] - phi[1:-1])
     return phi, float(np.max(abs(residual)))
 
@@ -87,6 +143,8 @@ def main():
         for env in ["mixed", "shared"]:
             phi, res = fixation(N, m, beta, sigma, env, 41)
             refined, _ = fixation(N, m, beta, sigma, env, 61)
+            np.testing.assert_allclose(phi, refined, atol=1e-9, rtol=0)
+            np.testing.assert_allclose(res, 0., atol=1e-12)
             curves[(m, env)] = phi
             checks["curves"][f"m{m}_{env}"] = {
                 "backward_residual": res,
