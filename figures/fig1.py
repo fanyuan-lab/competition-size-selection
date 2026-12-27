@@ -58,6 +58,7 @@ def singleton_share(rho, order):
     z = z * np.sqrt(2)
     w = w / np.sqrt(np.pi)
     h = (1 + rho) / 2
+    # Represent the two contrasts as a common mean plus or minus an independent half-gap.
     a = np.sqrt(1 + h) * z[:, None]
     b = np.sqrt(1 - h) * z[None, :]
     return float(np.sum(w[:, None] * w[None, :] / (1 + np.exp(a + b) + np.exp(a - b))))
@@ -85,6 +86,7 @@ def binary_weights():
             mass[a + b] += F(1, len(draws))
         p = [mass[x] for x in (2, 4, 6)]
         mean_w = sum(x * mass[x] for x in (2, 4, 6))
+        # Average the share over totals. Applying share() to the mean weight would hide the effect.
         mean_q = sum(share(F(x)) * mass[x] for x in (2, 4, 6))
         cases[key] = dict(p=p, ew=mean_w, eq=mean_q)
     return cases

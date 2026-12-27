@@ -41,6 +41,7 @@ def chain(law, N, m, a):
         ) / comb(N, m)
         assert 0 < p < 1
         probs.append(p)
+        # The loss-to-gain ratio relates successive increments of the fixation probability.
         scale.append(scale[-1] * j * (1 - p) / ((N - j) * p))
     cumulative = [F(0)]
     for b in scale:
@@ -60,6 +61,7 @@ def sequential(law, N, a):
             for i in range(N):
                 nxt = {}
                 for (n, k, h), v in dist.items():
+                    # After i draws, j-n of the N-i remaining individuals are cooperators.
                     r = (j - n) / (N - i)
                     for key, prob in [
                         ((n + 1, k + 1, h), r * p / 20),

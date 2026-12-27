@@ -61,6 +61,7 @@ def transforms(max_count, mu, rho, log_t, normal, weight):
     tilt = np.exp(-tW)
     l = tilt @ weight
     j = (tW * tilt) @ weight
+    # Private draws are independent conditional on the shared factor. Take powers before averaging.
     powers = np.ones((max_count + 1,) + l.shape)
     powers[1:] = l
     np.cumprod(powers, axis=0, out=powers)
@@ -85,6 +86,7 @@ def recompute(order=36, step=0.22):
         hg = np.array(
             [[comb(i, r) * comb(N - i, s) / den[r + s] for s in range(N - i + 1)] for r in range(i + 1)]
         )
+        # Skip the empty contest and group all remaining compositions by total size.
         valid = idx.ravel()[1:]
         mass = hg.ravel()[1:]
         assert np.max(abs(np.bincount(valid, weights=mass)[2:] - 1)) < 2e-14
@@ -117,6 +119,7 @@ def ratios(up, down):
 
 HIT = ratios(UP, DOWN)  # HIT[a,h-1,m-2] is the chance to reach h before zero from one
 REL = N * HIT[:, -1, :]
+# A lineage that fixes must first reach two copies. Divide out that hitting probability.
 FIX2 = HIT[:, -1, :] / REACH2
 RUNS = [intervals(v) for v in REL]
 

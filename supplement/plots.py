@@ -50,6 +50,7 @@ plt.rcParams.update(
 
 
 def table(key):
+    # Transpose once so the panel functions unpack the CSV columns in file order.
     return np.loadtxt(key + ".csv", delimiter=",", skiprows=1).T
 
 
@@ -155,6 +156,7 @@ def figure_s2():
             "Fixation in A at $N=12$",
         ]
     )
+    # The table stores multipliers in thousandths. A value of 990 reduces C weights by 1%.
     law, N, scale, m, local, fix = table("windows_double")
     for ax, values, label in [
         (a, local * 1000, r"$10^3[P_{m,12}(6)-1/2]$"),
@@ -216,6 +218,7 @@ def figure_s3():
     for ax, v, col, text in [(a, p, blue, "Reproduction"), (bottom, phi, red, "Fixation")]:
         zero(ax)
         ax.axvspan(2.5, 6.5, color="#f7eacb", alpha=0.75, zorder=-2)
+        # For one founder, both neutral probabilities are 1/N. Express changes relative to 1/N.
         ax.plot(m, 100 * (n * v - 1), "-o", color=col, ms=3)
         ax.set(xlim=(1.75, 12.25), xticks=np.arange(2, 13, 2))
         ax.text(0.06, 0.72, text, color=col, transform=ax.transAxes, fontsize=7)
@@ -228,6 +231,7 @@ def figure_s3():
     _, i, _, _, y = table("visits12")
     zero(b)
     b.bar(i, 1000 * y, color=np.where(y > 0, green, red), width=0.69)
+    # Accumulate contributions by cooperator count, regardless of when the chain visits each count.
     b.plot(i, 1000 * np.cumsum(y), "-o", ms=2.9, color=ink, label="Cumulative")
     b.set(
         xlabel="Cooperator count, $i$",

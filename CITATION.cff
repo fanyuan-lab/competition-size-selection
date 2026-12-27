@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite this software and the associated article."
-title: "Scale-dependent selection under correlated environmental responses"
+title: "How many competitors does it take to reverse selection?"
 type: software
 authors:
   - family-names: "Lv"

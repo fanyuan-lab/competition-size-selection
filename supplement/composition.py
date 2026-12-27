@@ -25,10 +25,12 @@ def kernel(x, q, omega, beta, order, step, shared=False):
     ld, jd = moments(u[:, None] + np.sqrt(beta * dd) * z)
     grid = np.arange(-80.0, 65.0, step / 8)
     lc, jc = moments(grid[:, None] + np.sqrt(beta * dc) * z)
+    # A change in cost shifts the log weight, so the same transform can be reused.
     spline = CubicSpline(grid, np.stack((lc, jc), axis=1))
 
     def bias(c, m):
         l, j = spline(u[:, None] + contrast - beta * c).transpose(2, 0, 1)
+        # Each of the other m-1 positions independently draws a C or D weight at frequency x.
         mix = x * l + (1 - x) * ld[:, None]
         return m * step * ((j - jd[:, None]) * mix ** (m - 1)).sum(axis=0) @ w
 

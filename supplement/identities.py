@@ -31,6 +31,7 @@ for curvature in (0, 1, 2):
                         q0 = F(n, m)
                         q1 = (a - (a + b) * q0) / m
                         values += comb(n, r) * comb(m - n, j) * (c - q0 * (c + d) - q1 * (a + b)) / m
+            # The m private signs and one shared sign give 2**(m+1) equally likely outcomes.
             rates.append(values / 2 ** (m + 1))
         for N in range(max(m, 3), 8):
             for i in range(1, N):
@@ -52,6 +53,7 @@ for N in range(3, 35):
         for k, w in product([F(3, 10), 0, 1], [1, F(-1, 2), 0]):
             u = 1 - k * w
             s = 1 + k * k - 2 * k * w
+            # Exposure changes linearly from q0 at zero frequency to eta at fixation.
             r = eta - q0
             z = sum(
                 F(2 * (N - i), N * (N - 1)) * (q0 + F(r * i, N)) * (u - F((i - 1) * s, N - 2))

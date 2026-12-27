@@ -61,6 +61,7 @@ def avg_dP(i, m):
     for n in range(max(0, m + i - N), min(i, m) + 1):
         k = m - n
         prob = comb(i, n) * comb(N - i, k) / den
+        # After fixing a C-D pair, n-1 cooperators and k-1 defectors can fill the third position.
         shift = ((k - 1) * (DD - CD) - (n - 1) * (CC - CD)) / m
         terms.append(prob * (n * k / m**2) * (G + CHI * shift))
     return fsum(terms)
@@ -68,6 +69,7 @@ def avg_dP(i, m):
 
 def two_points(matrix):
     """Predict from the first two columns of ONE outcome at each count."""
+    # The size factor is zero for pairs and one third for triples.
     return matrix[:, 0:1] + 3 * ALPHA[None, :] * (matrix[:, 1:2] - matrix[:, 0:1])
 
 

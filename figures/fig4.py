@@ -31,6 +31,7 @@ def alpha(m):
 
 
 def gradient(x, m, feedback=True):
+    # The control holds q at 0.5 as the cooperator frequency changes.
     q = x if feedback else 0.5
     return -COST + alpha(m) * q * (1 - S0 * x)
 
@@ -45,6 +46,7 @@ def velocity(x, m, feedback=True):
 def equilibria(m):
     """Strict growth interval at q=x. No interval for a nonpositive maximum."""
     a = alpha(m)
+    # At equality the two roots coincide and the positive-growth interval has zero width.
     if a <= 4 * S0 * COST:
         return None
     s = sqrt(1.0 - 4 * S0 * COST / a)

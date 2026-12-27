@@ -65,10 +65,12 @@ def components(n, m):
     values = []
     for i in range(1, n):
         x = F(i, n)
+        # An unlike pair leaves i-1 cooperators among the n-2 possible third competitors.
         b = x * (U - S0 * F(i - 1, n - 2))
         g = alpha(m) * b - COST
         dP = speed(m) * F(i * (n - i), n * (n - 1)) * g
         visits = F(n, i)
+        # Divide by population size to convert a change in count to a change in frequency.
         contribution = visits * dP / n
         total += contribution
         values.append(

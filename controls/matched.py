@@ -14,6 +14,7 @@ def states(name):
         return STATES
     if name != "B":
         raise ValueError("Use environment A or B.")
+    # Complement the two probabilities in the same state, preserving the C and D labels.
     return [(20 - c, 20 - d) for c, d in STATES]
 
 
@@ -48,6 +49,7 @@ def counts(n, m, name, a, t):
 def chain(m, name, a, t):
     q = [counts(n, m, name, a, t) for n in range(m + 1)]
     assert q[0] == 0 and q[-1] == 1
+    # Check the count-based sum against every labelled outcome before averaging over groups.
     assert q == [labelled(n, m, name, a, t) for n in range(m + 1)]
     p = [
         sum(F(comb(i, n) * comb(N - i, m - n), comb(N, m)) * q[n] for n in range(m + 1))

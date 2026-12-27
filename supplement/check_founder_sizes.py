@@ -33,6 +33,7 @@ def verify(m, k, L=1.38, N=96, R=120):
         D, di = moments(m - n, x, 0.0)
         prob = hypergeom.pmf(n, N, j, m)
         assert np.max(abs((ci * D + C * di) @ dt - 1)) < 2e-10
+        # The integral covers mixed contests. Add the chance of drawing only cooperators.
         pc = prob @ ((ci * D) @ dt) + hypergeom.pmf(m, N, j, m)
         u, d = pc * (1 - x), (1 - pc) * x
         A[j - 1, j - 1] = u + d
@@ -43,6 +44,7 @@ def verify(m, k, L=1.38, N=96, R=120):
         else:
             rhs[j - 1] = u
         out.append([j, m, pc, pc - x, u, d])
+    # Use the same transient matrix for fixation and mean time to absorption.
     h, times = np.linalg.solve(A, np.column_stack([rhs, np.ones(N - 1)])).T
     for r, val in zip(out, h):
         r.append(val)

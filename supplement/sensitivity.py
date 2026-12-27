@@ -39,6 +39,7 @@ def triples(order, step):
         n += 2
         d += 1
         m = n + d
+        # Choose two C and one D. The factor 1/4 combines the unordered pair and the integral.
         weights = hypergeom.pmf(n, N, i, m) * n * (n - 1) * d / 4
         result[i - 1] = np.bincount(m.ravel(), (weights * (C @ D.T) * step).ravel(), minlength=N + 1)[2:]
     return result
@@ -74,11 +75,13 @@ assert not C[0].any() and not C[:, 0].any() and np.all(C[1:, 1:] > 0)
 def central(h):
     a, b = rates(k - h)
     c, d = rates(k + h)
+    # Use the negative derivative so a loss as sharing increases has a positive sign.
     return (a - c) / (2 * h), (b - d) / (2 * h)
 
 
 a, b = central(0.0002)
 c, d = central(0.0001)
+# Extrapolate the two central differences to remove the leading squared-step error.
 e, f = (4 * c - a) / 3, (4 * d - b) / 3
 err = abs(f - C.sum(1))
 print(

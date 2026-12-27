@@ -105,6 +105,7 @@ def pool(n, order, step):
         for j in range(1, n):
             for i in range(max(0, m - n + j), min(j, m) + 1):
                 prob = comb(j, i) * comb(n - j, m - i) / comb(n, m)
+                # Pure contests have known outcomes. The lookup table starts at one of each type.
                 q = (i == m) if i in (0, m) else lookup[j][i - 1, m - i - 1]
                 p[j - 1] += prob * q
                 local[j - 1] += prob * q * (1 - i / m)
@@ -119,6 +120,7 @@ def pool(n, order, step):
             return phi, visits
 
         phi, g = solve((1 - x) * p, x * (1 - p))
+        # Within-contest replacement preserves the mean drift, so loss equals gain minus drift.
         loc, _ = solve(local, local - drift)
         results.append([n, m, p[0], phi, loc])
         if m == 3:

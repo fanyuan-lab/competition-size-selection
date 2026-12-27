@@ -55,6 +55,7 @@ def grid(N, R, k, costs, order=16, step=0.35):
             pc = (I @ D.T) * step
             pd = (C @ J.T) * step
             residual = max(residual, np.max(abs(pc + pd - 1)[m > 0]))
+            # Store gain and loss first for population-wide replacement, then for local replacement.
             rates[l, :, j - 1, :] = [
                 (1 - x) * reduce(pc),
                 x * reduce(pd),
@@ -75,6 +76,7 @@ def logratio(u, d):
 def generate(N, R, k, order, step, nodes, H=3):
     z = ch.chebpts1(nodes)
     rates = grid(N, R, k, z * H, order, step)
+    # Interpolate rates in cost so each bisection step avoids a new quadrature.
     coef = ch.chebfit(z, rates.reshape(nodes, -1), nodes - 1).reshape(rates.shape)
 
     def value(L):
@@ -133,6 +135,7 @@ def curve(N, R, k, L, order, step):
     tails = np.logaddexp.accumulate(l[::-1], axis=0)[::-1]
     h = N // 2
     reach = -logsumexp(l[:h], axis=0)
+    # Every successful path hits h. Subtract the log probability of reaching h from log fixation.
     finish = -tails[0] - reach
 
     P = u / (1 - x)

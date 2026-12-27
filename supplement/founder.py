@@ -55,6 +55,7 @@ def log_parent_shares(N, k, m, beta, sigma, cc, dd, cd, order):
                 a = sigma * np.sqrt(max(0.0, (3 + within - 4 * cd[idx]) / 2))
                 b = sigma * np.sqrt((1 - within) / 2)
                 pair = np.logaddexp(b * z, -b * z)
+                # The pair enters the numerator of the C odds for CCD and denominator for CDD.
                 logits = -beta * 0.04 + a * z[:, None] + (2 * count - 3) * pair
                 logw = lw[:, None] + lw
             for side, sign in enumerate((1, -1)):
@@ -70,6 +71,7 @@ def transition_rates(N, m, beta, sigma, drift, cc, dd, cd, order):
     k = np.arange(1, N, dtype=float)
     x = k / N
     c, d = x + drift, 1 - x - drift
+    # Recompute small tail probabilities directly when subtraction could lose precision.
     safe = (c > 1e-5 * x) & (d > 1e-5 * (1 - x))
     ratio = np.empty_like(x)
     ratio[safe] = np.log1p(-drift[safe] / (1 - x[safe])) - np.log1p(drift[safe] / x[safe])

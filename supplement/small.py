@@ -27,6 +27,7 @@ def contest(m, n, cov, g, beta, variance, order):
     S[n:, n:] = B
     np.fill_diagonal(S, 1)
     D = np.eye(m)[:-1] - np.eye(m)[-1]
+    # Using eigenvectors also handles perfect sharing, where a contrast can have zero variance.
     val, U = np.linalg.eigh(D @ S @ D.T)
     assert min(val) > -1e-12
     z, w = nodes(m - 1, order)
@@ -43,6 +44,7 @@ def contest(m, n, cov, g, beta, variance, order):
 
 
 def parent(N, i, m, cov, g, beta, variance, order, independent=False):
+    # With independent labels, i already denotes a frequency. Otherwise it is a count.
     x = i / N if not independent else i
 
     def prob(n):

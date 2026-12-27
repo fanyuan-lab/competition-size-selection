@@ -28,6 +28,7 @@ def profile(order):
             total = 1 + a + b
             share = (1 if n == 1 else a + b) / total
             p[row] += prob * np.sum(weight * share)
+            # Only a CCD triple contains a cooperator pair whose covariance changes with kappa.
             if n == 2:
                 triple = np.sum(weight * a * b / total**3)
                 loss[row] = prob * 4 * nu * kappa * x[row] * triple
@@ -38,6 +39,7 @@ def profile(order):
     # Solve for visits from one copy using the transposed transient system.
     mat = np.diag(up + down) - np.diag(up[:-1], 1) - np.diag(down[1:], -1)
     visits = np.linalg.solve(mat.T, np.eye(N - 1)[0])
+    # Weight each visit by the fixation gain from a C birth instead of a D birth.
     weighted = visits * ((1 - x) * s[1:] + x * s[:-1])
     np.testing.assert_allclose(weighted, s[0] * (1 - phi) / (p * (1 - p)), atol=1.0e-11, rtol=1.0e-10)
     return np.column_stack((p, visits, weighted, loss, weighted * loss))

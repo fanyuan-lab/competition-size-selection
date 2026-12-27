@@ -113,6 +113,7 @@ def strip(x, y, w, cm, v0, v1, ticks, label):
 def classify(local, fix):
     tol = 1e-12
     assert not np.any((local > tol) & (fix <= tol))
+    # Codes 0, 1, 2 and 3 mark neither advantage, fixation only, both and a local tie.
     return np.where(abs(local) <= tol, 3, np.where(local > 0, 2, np.where(fix > 0, 1, 0)))
 
 
@@ -200,6 +201,7 @@ def share(order, sigma=1.0):
     w = w / w.sum()
     y = z[:, None] * np.sqrt(2)
     out = []
+    # Subtracting the same singleton score changes the correlation from r to (1+r)/2.
     for rho in (1 + r) / 2:
         b = rho * y + np.sqrt(2 * (1 - rho**2)) * z
         out.append(w @ expit(np.logaddexp(sigma * y, sigma * b)) @ w)
@@ -215,6 +217,7 @@ for scale, ls in [(0.5, ":"), (1, "-"), (1.5, "--")]:
     assert error < 1e-8
     curves.extend(zip([scale] * len(r), r, u0, 1 - u0))
     for sign, col in [(1, C), (-1, D)]:
+        # Subtract the independent baseline and convert the change to percentage points.
         a.plot(r, sign * 100 * (u0 - u0[0]), ls, color=col)
     a.plot([], [], ls, color=K, label=rf"$\sigma={scale}$")
 data("triple_noise", "sigma,r,CCD,CDD", *zip(*curves))

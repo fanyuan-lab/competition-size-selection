@@ -57,6 +57,7 @@ def finite(beta, order, dy):
     n_c = np.maximum(M[:, None] - n_d, 0)
     p = np.einsum("mij,mj->mi", H, shares[n_c, n_d])
     assert np.all((0 < p) & (p < 1))
+    # Each row accumulates log loss-to-gain ratios over increasing cooperator counts.
     log_weights = np.cumsum(np.log(X * (1 - p) / ((1 - X) * p)), axis=1)
     sums = np.cumsum(np.column_stack((np.ones(len(M)), np.exp(log_weights))), axis=1)
     phi = sums[:, :-1] / sums[:, [-1]]
@@ -80,6 +81,7 @@ def evaluate(order, dy, save_details=False):
             half = full[h / 2][index]
             # For F = P or phi and baseline X, delta = F(h)-X.
             single = predict(delta[:2] / (h * A[:2, None]))
+            # Combining the two step sizes cancels the leading error in the slope estimate.
             two = predict((4 * half[:2] - delta[:2]) / (h * A[:2, None]))
             target = exact[2:]
             assert min(np.min(abs(y[2:])) for y in (exact, single, two, delta)) > 1.0e-11

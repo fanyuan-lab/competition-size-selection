@@ -26,6 +26,7 @@ def draw_mixed_counts(rng, size):
     """Sample independent candidate labels conditional on both strategies being present."""
     cooperators = rng.binomial(size, FREQUENCY, size=POOLS_PER_SIZE)
     unmixed = (cooperators == 0) | (cooperators == size)
+    # Only redraw pure contests. Both sample means require at least one competitor of each type.
     while np.any(unmixed):
         cooperators[unmixed] = rng.binomial(size, FREQUENCY, size=np.count_nonzero(unmixed))
         unmixed = (cooperators == 0) | (cooperators == size)
@@ -34,6 +35,7 @@ def draw_mixed_counts(rng, size):
 
 def draw_log_mean_weights(rng, counts, private_variance, payoff_term):
     """Draw each candidate weight conditional on the zero shared field."""
+    # Pack unequal pools into one vector. Each offset starts a separate sum in reduceat.
     starts = np.r_[0, np.cumsum(counts[:-1])]
     weights = rng.standard_normal(int(counts.sum()))
     weights *= NOISE_AMPLITUDE * np.sqrt(private_variance)
@@ -93,6 +95,7 @@ def replicate(seed, frequencies):
     if not np.all((u > 0) & (u < 1)):
         raise ArithmeticError("Sobol endpoint in inverse CDF")
     z = ndtri(u[:, :4])
+    # Pair each Gaussian draw with its negative, keeping the same scale for both.
     z = np.vstack([z, -z])
     scales = [np.sqrt(5 / chi2.ppf(u[:, 4], 7)), np.where(u[:, 4] < 0.5, 0.5, np.sqrt(1.75))]
     result = []
@@ -126,6 +129,7 @@ def noise_check():
         *draws.reshape(-1, 5).T,
     )
     means = draws.mean(axis=0)
+    # Estimate uncertainty across independent scrambles. Points within a scramble are dependent.
     se = draws.std(axis=0, ddof=1) / np.sqrt(len(draws))
     save("mapping_noise", ",".join(["x"] + NAMES + [n + "_se" for n in NAMES]), x, *means.T, *se.T)
 

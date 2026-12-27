@@ -26,6 +26,7 @@ def exposure():
 
             def drift(tau, y):
                 x = y[0]
+                # Both paths start at the same exposure. Only the feedback path tracks frequency.
                 q = float(x0) if constant else x
                 g = -float(cost) + float(alpha) * q * (1 - float(s0) * x)
                 return [float(a) * x * (1 - x) * g]
@@ -58,6 +59,7 @@ def intervals(k):
     edges = np.sort(np.r_[0.0, k, 1.0])
     assert np.all(np.diff(edges) > 0)
     requested = np.isin(m, np.r_[4:9, 49:97])
+    # The sign pattern is constant between adjacent thresholds, so test each midpoint.
     signs = k[None, :] > ((edges[1:] + edges[:-1]) / 2)[:, None]
     changes = np.count_nonzero(
         np.diff(np.column_stack((np.zeros(len(signs), bool), signs)), axis=1), axis=1
@@ -102,6 +104,7 @@ def sharing():
             errors = []
             for value, m in ((low, left), (high, right)):
                 rates = founder.grid(96, 120, value, [1.38], 40, 0.195)
+                # At a fixation threshold the ratio to neutral fixation is one.
                 err = np.expm1(founder.logratio(*rates[0, :2])[m - 2])
                 assert abs(err) < 1.0e-9
                 errors.append(err)

@@ -8,6 +8,7 @@ from matplotlib.patches import Circle, PathPatch, Polygon
 from matplotlib.path import Path as MPath
 
 WIDTH_MM = 183.0
+# Convert millimetres to PDF points so the six figures share a physical scale.
 W = WIDTH_MM * 72 / 25.4
 SANS = next(
     name
@@ -120,6 +121,7 @@ def bezier(pts, col=INK, lw=0.7, z=3, alpha=1):
 def arrow(p1, p2, col=INK, lw=0.75, head=5, wide=3.9, control=None, z=3):
     """Narrow, notched arrowhead. The shaft stops inside the head."""
     end = np.asarray(p2, float)
+    # For a curved shaft, the last control point sets the arrowhead direction.
     v = end - np.asarray(control[-1] if control else p1)
     v /= np.linalg.norm(v)
     right = np.array([-v[1], v[0]]) * (wide / 2)

@@ -33,6 +33,7 @@ def main():
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONPATH=str(CODE / "supplement"),
     )
+    # Limit each child process to one numerical thread for consistent CPU use.
     env.update(dict.fromkeys(THREADS, "1"))
     (out / "figures").mkdir(parents=True, exist_ok=True)
 
@@ -41,12 +42,14 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         start = time.monotonic()
         print(f"Running {script}", flush=True)
+        # Set the working directory so each script writes to its own data folder.
         subprocess.run([sys.executable, "-u", str(CODE / script)], cwd=folder, env=env, check=True)
         print(f"Done in {time.monotonic() - start:.1f} s", flush=True)
 
     if args.task in ("main", "all"):
         for i in range(1, 7):
             run(f"figures/fig{i}.py", f"Fig{i}")
+    # Build the tables before running the checks and plots that read them.
     if args.task in ("supplement", "all"):
         for name in (
             "contests",

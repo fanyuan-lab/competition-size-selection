@@ -76,6 +76,7 @@ def atoms(env, m):
     out = []
     for n in range(max(0, m - (N - I)), min(m, I) + 1):
         k = m - n
+        # Count samples with n cooperators before assigning high weights within each type.
         ways = comb(I, n) * comb(N - I, k)
         for r in range(n + 1):
             for s in range(k + 1):
@@ -133,6 +134,7 @@ def bias(env, m, beta):
     """
     b = np.asarray(beta, dtype=float)
     n, r, s, w = atom_arrays(env, m)
+    # Compute changes from unit weight directly to preserve precision near neutrality.
     f = np.expm1(b[..., None] * log(float(COST)))
     t = np.expm1(np.sqrt(b[..., None]) * log(RATIO))
     inc_c = f * n + (1 + f) * r * t

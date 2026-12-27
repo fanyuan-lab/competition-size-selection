@@ -21,6 +21,7 @@ def birth(m, p, q):
     total = F(0)
     for n in range(max(0, m - 6), min(6, m) + 1):
         k = m - n
+        # Choose the m competitors without replacement before drawing high weights.
         composition = F(comb(6, n) * comb(6, k), comb(12, m))
         for a, pa in draws(n, p):
             for b, pb in draws(k, q):
@@ -40,6 +41,7 @@ def main():
     for env in ("A", "B"):
         previous = None
         for m in range(2, 13):
+            # B complements both high probabilities within each of the three states.
             probs = [birth(m, p, q) if env == "A" else birth(m, 1 - p, 1 - q) for p, q in STATES]
             mean = sum(probs) / 3
             bias = [points(v - F(1, 2)) for v in probs + [mean]]

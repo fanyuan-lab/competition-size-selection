@@ -24,6 +24,7 @@ def share(m, n, x, kappa, omega, cost, beta, order):
     cov[:n, :n] = x * kappa * kappa
     cov[n:, n:] = x
     np.fill_diagonal(cov, 1.0)
+    # Subtract the last score from every other score. Its weight then equals one.
     diff = np.eye(m)[:-1]
     diff[:, -1] = -1.0
     z, w = cubature(m, order)
@@ -39,6 +40,7 @@ def growth(beta, order):
     total = 0.0
     for n in range(1, m):
         q = share(m, n, x, 0.6, 0.0, 0.11, beta, order)
+        # Pure groups have zero bias. Here the remaining compositions have binomial weights.
         total += comb(m, n) * x**n * (1 - x) ** (m - n) * (q - n / m)
     return total / (beta * (m - 1) / m * x * (1 - x))
 
@@ -54,6 +56,7 @@ def founder(beta, order):
     x = np.arange(1, N) / N
     up, down = (1 - x) * p, x * (1 - p)
     system = np.diag(up + down) - np.diag(up[:-1], 1) - np.diag(down[1:], -1)
+    # Only the transition from N-1 to fixation contributes to the right-hand side.
     phi = np.linalg.solve(system, np.eye(N - 1)[-1] * up[-1])
     np.testing.assert_allclose(phi[0], 1 / (1 + np.cumprod(down / up).sum()), rtol=1.0e-13)
     return phi[0] - 1 / N

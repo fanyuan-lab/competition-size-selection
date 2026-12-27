@@ -27,6 +27,7 @@ def compare(order, step):
     for a, b in [(3, 4), (8, 9), (48, 49)]:
         _, w, p = chain(a)
         v, _, q = chain(b)
+        # Use visits at the new size and fixation increments at the old size for the exact change.
         y = N * v * w * (q - p)
         delta = ref[b - 2] - ref[a - 2]
         assert abs(delta - y.sum()) < 1e-9
@@ -51,6 +52,7 @@ def weak(N, g, A, B, H):
     x = i.ravel() / N
     u = x * (1 - x)
     M = np.diag(2 * u) - np.diag(u[:-1], 1) - np.diag(u[1:], -1)
+    # The same neutral transition matrix applies to every contest size.
     fix = np.linalg.solve(M, slopes.T / N).T
     return slopes, fix
 
