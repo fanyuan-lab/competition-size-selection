@@ -2,11 +2,4 @@
 __pycache__/
 *.py[cod]
 .DS_Store
-/analysis/results/
-/analysis/finite_sampling.csv
-/diagnostics/
-/checks/
-/figures/
-/SVG/
-/PNG_300dpi/
-/Figure_3a_Conditional_Simulation.csv
+/output/
